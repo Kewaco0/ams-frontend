@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { transactionApi } from '../services/api'
 
-const QUICK_AMOUNTS = [100, 200, 500, 1000, 2000, 5000]
+const QUICK_AMOUNTS = [5000, 10000, 20000, 50000, 100000, 200000]
+const fmt = (n: number) => `RWF ${n.toLocaleString('en-RW', { minimumFractionDigits: 0 })}`
 
 export default function Withdraw() {
   const { account, login, token } = useAuth()
@@ -25,7 +26,6 @@ export default function Withdraw() {
         setMessage({ type: 'success', text: data.message })
         setDispensed(true)
         setAmount('')
-        // Update balance in context
         login({ ...account!, balance: data.data.balanceAfter }, token!)
       } else {
         setMessage({ type: 'error', text: data.message })
@@ -41,18 +41,14 @@ export default function Withdraw() {
     <div style={{ maxWidth: 520, margin: '0 auto' }}>
       <div className="page-header">
         <h1>💸 Withdraw Cash</h1>
-        <p>Available balance: <strong>R {account?.balance.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</strong></p>
+        <p>Available balance: <strong>{fmt(account?.balance ?? 0)}</strong></p>
       </div>
 
       <div className="card">
         {dispensed && (
           <div style={{
-            textAlign: 'center',
-            padding: '20px',
-            background: '#f0fff4',
-            borderRadius: 10,
-            marginBottom: 20,
-            border: '2px solid #c6f6d5'
+            textAlign: 'center', padding: '20px', background: '#f0fff4',
+            borderRadius: 10, marginBottom: 20, border: '2px solid #c6f6d5'
           }}>
             <div style={{ fontSize: 48, marginBottom: 8 }}>💵</div>
             <p style={{ color: 'var(--success)', fontWeight: 700, fontSize: 16 }}>Cash Dispensed!</p>
@@ -69,29 +65,19 @@ export default function Withdraw() {
         <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 12, fontWeight: 600 }}>QUICK AMOUNTS</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 20 }}>
           {QUICK_AMOUNTS.map(q => (
-            <button
-              key={q}
-              type="button"
-              className="btn btn-outline"
-              style={{ padding: '10px', fontSize: 14 }}
-              onClick={() => setAmount(q.toString())}
-            >
-              R {q.toLocaleString()}
+            <button key={q} type="button" className="btn btn-outline"
+              style={{ padding: '10px', fontSize: 13 }}
+              onClick={() => setAmount(q.toString())}>
+              {fmt(q)}
             </button>
           ))}
         </div>
 
         <form onSubmit={handleWithdraw}>
           <div className="form-group">
-            <label>Custom Amount (R)</label>
-            <input
-              type="number"
-              placeholder="Enter amount"
-              value={amount}
-              onChange={e => setAmount(e.target.value)}
-              min="1"
-              step="0.01"
-            />
+            <label>Custom Amount (RWF)</label>
+            <input type="number" placeholder="Enter amount" value={amount}
+              onChange={e => setAmount(e.target.value)} min="1" step="1" />
           </div>
           <button type="submit" className="btn btn-accent" disabled={loading}>
             {loading ? 'Processing...' : '💸 Withdraw Cash'}

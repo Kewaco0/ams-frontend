@@ -3,7 +3,11 @@ import axios from 'axios'
 const api = axios.create({ baseURL: '/api' })
 
 api.interceptors.request.use(config => {
-  const token = localStorage.getItem('ams_token')
+  // Use admin token for admin routes, user token for everything else
+  const isAdminRoute = config.url?.startsWith('/admin')
+  const token = isAdminRoute
+    ? localStorage.getItem('ams_admin_token')
+    : localStorage.getItem('ams_token')
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
@@ -54,7 +58,9 @@ export interface FailedLogin {
 
 export const authApi = {
   login: (accountNumber: string, pin: string) =>
-    api.post('/auth/login', { accountNumber, pin })
+    api.post('/auth/login', { accountNumber, pin }),
+  register: (accountHolderName: string, pin: string, initialBalance: number) =>
+    api.post('/auth/register', { accountHolderName, pin, initialBalance })
 }
 
 export const accountApi = {
@@ -71,6 +77,19 @@ export const transactionApi = {
     api.post('/transaction/deposit', { accountNumber, amount }),
   getHistory: (accountNumber: string) =>
     api.get(`/transaction/history/${accountNumber}`)
+}
+
+export const adminApi = {
+  login: (username: string, password: string) =>
+    api.post('/admin/login', { username, password }),
+  getAllAccounts: () => api.get('/admin/accounts'),
+  getAccount: (accountNumber: string) => api.get(`/admin/accounts/${accountNumber}`),
+  updateAccount: (accountNumber: string, accountHolderName: string, balance: number) =>
+    api.put(`/admin/accounts/${accountNumber}`, { accountHolderName, balance }),
+  blockAccount: (accountNumber: string) =>
+    api.put(`/admin/accounts/${accountNumber}/block`),
+  unblockAccount: (accountNumber: string) =>
+    api.put(`/admin/accounts/${accountNumber}/unblock`)
 }
 
 export const reportApi = {

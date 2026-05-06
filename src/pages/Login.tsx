@@ -128,7 +128,17 @@ export default function Login() {
         </div>
 
         <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.5)', fontSize: 12, marginTop: 20 }}>
-          Maximum 3 login attempts before account is blocked
+          Maximum 5 login attempts before account is blocked
+        </p>
+        <p style={{ textAlign: 'center', marginTop: 10, fontSize: 13 }}>
+          <a href="/register" style={{ color: 'rgba(255,255,255,0.8)', fontWeight: 600 }}>
+            📝 Don't have an account? Register here
+          </a>
+        </p>
+        <p style={{ textAlign: 'center', marginTop: 8, fontSize: 13 }}>
+          <a href="/admin-login" style={{ color: 'rgba(255,255,255,0.5)', fontWeight: 600 }}>
+            🔧 Admin Panel
+          </a>
         </p>
       </div>
     </div>

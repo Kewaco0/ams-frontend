@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { transactionApi } from '../services/api'
 
+const fmt = (n: number) => `RWF ${n.toLocaleString('en-RW', { minimumFractionDigits: 0 })}`
+
 export default function Deposit() {
   const { account, login, token } = useAuth()
   const [amount, setAmount] = useState('')
@@ -35,7 +37,7 @@ export default function Deposit() {
     <div style={{ maxWidth: 520, margin: '0 auto' }}>
       <div className="page-header">
         <h1>💰 Deposit Money</h1>
-        <p>Current balance: <strong>R {account?.balance.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</strong></p>
+        <p>Current balance: <strong>{fmt(account?.balance ?? 0)}</strong></p>
       </div>
 
       <div className="card">
@@ -44,26 +46,17 @@ export default function Deposit() {
             {message.text}
           </div>
         )}
-
         {message?.type === 'success' && (
           <div style={{ textAlign: 'center', padding: '16px 0', marginBottom: 16 }}>
             <div style={{ fontSize: 48 }}>✅</div>
             <p style={{ color: 'var(--success)', fontWeight: 700, marginTop: 8 }}>Deposit Successful!</p>
           </div>
         )}
-
         <form onSubmit={handleDeposit}>
           <div className="form-group">
-            <label>Deposit Amount (R)</label>
-            <input
-              type="number"
-              placeholder="Enter amount to deposit"
-              value={amount}
-              onChange={e => setAmount(e.target.value)}
-              min="1"
-              step="0.01"
-              autoFocus
-            />
+            <label>Deposit Amount (RWF)</label>
+            <input type="number" placeholder="Enter amount to deposit" value={amount}
+              onChange={e => setAmount(e.target.value)} min="1" step="1" autoFocus />
           </div>
           <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? 'Processing...' : '💰 Deposit Money'}

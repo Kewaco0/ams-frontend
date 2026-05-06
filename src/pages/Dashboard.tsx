@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { accountApi, Account } from '../services/api'
 
+const fmt = (n: number) => `RWF ${n.toLocaleString('en-RW', { minimumFractionDigits: 0 })}`
+
 export default function Dashboard() {
   const { account: authAccount, login, token } = useAuth()
   const [account, setAccount] = useState<Account | null>(authAccount)
@@ -43,7 +45,7 @@ export default function Dashboard() {
         <div>
           <p style={{ opacity: 0.75, fontSize: 14, marginBottom: 8 }}>Available Balance</p>
           <h2 style={{ fontSize: 42, fontWeight: 800, letterSpacing: 1 }}>
-            R {account.balance.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
+            {fmt(account.balance)}
           </h2>
           <p style={{ opacity: 0.7, fontSize: 13, marginTop: 8 }}>
             Account No: {account.accountNumber}
@@ -60,7 +62,7 @@ export default function Dashboard() {
             { label: 'Account Holder', value: account.accountHolderName },
             { label: 'Account Number', value: account.accountNumber },
             { label: 'Account Status', value: account.isBlocked ? '🔴 Blocked' : '🟢 Active' },
-            { label: 'Current Balance', value: `R ${account.balance.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}` },
+            { label: 'Current Balance', value: fmt(account.balance) },
           ].map(item => (
             <div key={item.label} style={{ padding: '14px 18px', background: 'var(--bg)', borderRadius: 8 }}>
               <p style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600, textTransform: 'uppercase', marginBottom: 4 }}>
@@ -94,7 +96,7 @@ export default function Dashboard() {
                 fontWeight: 700,
                 fontSize: 14,
                 cursor: 'pointer',
-                transition: 'transform 0.15s, opacity 0.15s'
+                transition: 'opacity 0.15s'
               }}
               onMouseOver={e => (e.currentTarget.style.opacity = '0.85')}
               onMouseOut={e => (e.currentTarget.style.opacity = '1')}
